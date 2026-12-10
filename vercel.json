@@ -1,0 +1,42 @@
+{
+  "cleanUrls": true,
+  "trailingSlash": false,
+  "redirects": [
+    {
+      "source": "/servicos/google-meu-negocio",
+      "destination": "/servicos/google",
+      "permanent": true
+    },
+    {
+      "source": "/servicos/conteudo-e-edicao-de-video",
+      "destination": "/servicos/conteudo-e-video",
+      "permanent": true
+    },
+    {
+      "source": "/servicos/time-de-vendas",
+      "destination": "/servicos/time-de-vendas-e-social-selling",
+      "permanent": true
+    },
+    {
+      "source": "/metodo",
+      "destination": "/",
+      "permanent": true
+    },
+    {
+      "source": "/planos",
+      "destination": "/produtos",
+      "permanent": true
+    },
+    {
+      "source": "/cases",
+      "destination": "/",
+      "permanent": true
+    }
+  ],
+  "rewrites": [
+    {
+      "source": "/((?!.*\\.).*)",
+      "destination": "/index.html"
+    }
+  ]
+}

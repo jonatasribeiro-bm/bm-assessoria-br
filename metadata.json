@@ -1,0 +1,8 @@
+{
+  "name": "BM Assessoria",
+  "description": "Assessoria de marketing e vendas em Campo Grande - MS: conteúdo, tráfego pago e treinamento de time comercial para sua empresa vender todos os dias.",
+  "requestFramePermissions": [],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}
