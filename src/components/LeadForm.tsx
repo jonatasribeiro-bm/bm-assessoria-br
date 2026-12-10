@@ -1,7 +1,8 @@
 import { useId, useState, type FormEvent } from 'react';
 import { Link } from 'react-router-dom';
-import { ArrowRight, CheckCircle2, AlertCircle } from 'lucide-react';
-import { contact, whatsappUrl } from '../data/site';
+import { AlertCircle, ArrowRight, CheckCircle2 } from 'lucide-react';
+import { FaWhatsapp } from 'react-icons/fa6';
+import { contact, FORM_EMAIL } from '../data/site';
 
 interface LeadFormProps {
   id?: string;
@@ -26,6 +27,15 @@ const revenueOptions = [
   'Acima de R$ 1 milhão',
 ];
 
+function isValidEmail(value: string): boolean {
+  return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value.trim());
+}
+
+function isValidPhone(value: string): boolean {
+  const digits = value.replace(/\D/g, '');
+  return digits.length >= 10;
+}
+
 export default function LeadForm({
   id = 'lead-form',
   heading = 'Agende seu diagnóstico gratuito',
@@ -46,8 +56,25 @@ export default function LeadForm({
   const [status, setStatus] = useState<'idle' | 'success' | 'error'>('idle');
   const [validationError, setValidationError] = useState('');
 
+  function buildWhatsappFallbackUrl(): string {
+    const parts = [
+      'Olá! Tentei enviar uma mensagem pelo site da BM Assessoria.',
+      name.trim() ? `Nome: ${name.trim()}` : '',
+      company.trim() ? `Empresa: ${company.trim()}` : '',
+      whatsapp.trim() ? `WhatsApp: ${whatsapp.trim()}` : '',
+      email.trim() ? `E-mail: ${email.trim()}` : '',
+      segment ? `Segmento: ${segment}` : '',
+      revenue ? `Faturamento mensal: ${revenue}` : '',
+      socialOrSite.trim() ? `Instagram/site: ${socialOrSite.trim()}` : '',
+    ].filter(Boolean);
+
+    return `https://wa.me/${contact.whatsappNumber}?text=${encodeURIComponent(parts.join('\n'))}`;
+  }
+
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
+    if (submitting) return;
+
     setValidationError('');
 
     if (honey.trim() !== '') {
@@ -55,15 +82,25 @@ export default function LeadForm({
       return;
     }
 
-    if (
-      !name.trim() ||
-      !whatsapp.trim() ||
-      !email.trim() ||
-      !company.trim() ||
-      !segment ||
-      !revenue ||
-      !lgpdAccepted
-    ) {
+    if (!name.trim()) {
+      setValidationError('Por favor, informe seu nome.');
+      return;
+    }
+
+    const hasValidEmail = isValidEmail(email);
+    const hasValidPhone = isValidPhone(whatsapp);
+
+    if (!whatsapp.trim() || !hasValidPhone) {
+      setValidationError('Por favor, informe um número de WhatsApp válido com DDD.');
+      return;
+    }
+
+    if (!email.trim() || !hasValidEmail) {
+      setValidationError('Por favor, informe um e-mail válido.');
+      return;
+    }
+
+    if (!company.trim() || !segment || !revenue || !lgpdAccepted) {
       setValidationError(
         'Por favor, preencha todos os campos obrigatórios e aceite a Política de Privacidade.'
       );
@@ -73,25 +110,31 @@ export default function LeadForm({
     setSubmitting(true);
     setStatus('idle');
 
+    const controller = new AbortController();
+    const timeoutId = window.setTimeout(() => controller.abort(), 12000);
+
     try {
-      const response = await fetch(`https://formsubmit.co/ajax/${contact.email}`, {
+      const response = await fetch(`https://formsubmit.co/ajax/${FORM_EMAIL}`, {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
           Accept: 'application/json',
         },
+        signal: controller.signal,
         body: JSON.stringify({
-          Nome: name.trim(),
-          WhatsApp: whatsapp.trim(),
-          Email: email.trim(),
-          Empresa: company.trim(),
-          Segmento: segment,
-          'Faturamento mensal': revenue,
-          'Instagram ou site': socialOrSite.trim() || 'Não informado',
-          'Consentimento LGPD': 'Aceito',
-          _subject: 'Novo lead do site BM Assessoria',
+          nome: name.trim(),
+          email: email.trim(),
+          whatsapp: whatsapp.trim(),
+          empresa: company.trim(),
+          segmento: segment,
+          faturamento: revenue,
+          instagram_ou_site: socialOrSite.trim() || 'Não informado',
+          consentimento_lgpd: 'Aceito',
+          _subject: 'Novo contato pelo site BM Brasil',
           _template: 'table',
           _captcha: 'false',
+          _replyto: email.trim(),
+          pagina: typeof window !== 'undefined' ? window.location.pathname : '',
         }),
       });
 
@@ -112,6 +155,7 @@ export default function LeadForm({
     } catch {
       setStatus('error');
     } finally {
+      window.clearTimeout(timeoutId);
       setSubmitting(false);
     }
   }
@@ -135,10 +179,10 @@ export default function LeadForm({
         >
           <div className="flex items-center gap-2.5 text-[#22C55E] font-semibold">
             <CheckCircle2 className="w-5 h-5 shrink-0" aria-hidden="true" />
-            <span>Solicitação enviada</span>
+            <span>Mensagem enviada!</span>
           </div>
           <p className="text-white/90 text-[15px] leading-relaxed">
-            Recebemos seus dados. Nossa equipe vai falar com você em até 12 horas úteis.
+            Mensagem enviada! Nossa equipe vai retornar em breve.
           </p>
         </div>
       ) : (
@@ -346,26 +390,6 @@ export default function LeadForm({
             </div>
           )}
 
-          {status === 'error' && (
-            <div
-              role="alert"
-              className="flex items-start gap-2.5 text-sm text-red-200 bg-[#20262C] border border-red-400/35 rounded-[10px] p-3.5"
-            >
-              <AlertCircle className="w-4 h-4 shrink-0 mt-0.5" aria-hidden="true" />
-              <div>
-                <p>Não foi possível enviar seus dados agora.</p>
-                <a
-                  href={whatsappUrl}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="inline-block mt-1 font-semibold text-white underline underline-offset-4"
-                >
-                  Fale diretamente pelo WhatsApp
-                </a>
-              </div>
-            </div>
-          )}
-
           <button
             type="submit"
             disabled={submitting}
@@ -374,6 +398,29 @@ export default function LeadForm({
             <span>{submitting ? 'Enviando...' : 'Quero meu diagnóstico gratuito'}</span>
             {!submitting && <ArrowRight className="w-4 h-4" aria-hidden="true" />}
           </button>
+
+          {status === 'error' && (
+            <div
+              role="alert"
+              className="flex items-start gap-2.5 text-sm text-red-200 bg-[#20262C] border border-red-400/35 rounded-[10px] p-4 space-y-0"
+            >
+              <AlertCircle className="w-4 h-4 shrink-0 mt-0.5" aria-hidden="true" />
+              <div className="space-y-3 flex-1">
+                <p>
+                  Não foi possível enviar agora. Fale com a gente direto pelo WhatsApp.
+                </p>
+                <a
+                  href={buildWhatsappFallbackUrl()}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center justify-center gap-2 bg-[#25D366] text-[#0A140D] font-bold text-sm px-4 min-h-[42px] rounded-[10px] whitespace-nowrap transition-opacity hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/80"
+                >
+                  <FaWhatsapp className="w-4 h-4 shrink-0" aria-hidden="true" />
+                  <span>Chamar no WhatsApp</span>
+                </a>
+              </div>
+            </div>
+          )}
         </form>
       )}
     </div>

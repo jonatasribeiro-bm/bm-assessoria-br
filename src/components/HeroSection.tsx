@@ -93,7 +93,11 @@ export default function HeroSection() {
                       alt={badge.alt}
                       width={badge.width}
                       height={badge.height}
-                      className="w-[70%] h-[70%] object-contain"
+                      className={
+                        badge.fullBleed
+                          ? 'w-full h-full object-cover'
+                          : 'w-[70%] h-[70%] object-contain'
+                      }
                     />
                   </motion.div>
                 ))}

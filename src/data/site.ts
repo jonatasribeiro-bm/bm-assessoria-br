@@ -108,6 +108,7 @@ export interface ClientLogoItem {
   shape: 'wide' | 'medium' | 'square';
   width: number;
   height: number;
+  fullBleed?: boolean;
 }
 
 export interface StatItem {
@@ -177,10 +178,12 @@ export const siteMeta = {
   logoUrl: 'https://www.bmassessoria.com.br/logo-bm-branca.png',
 } as const;
 
+export const FORM_EMAIL = 'jonatasribeiro@bmassessoria.com.br';
+
 export const contact = {
   whatsappNumber: '5567991510132',
   phoneLabel: '(67) 99151-0132',
-  email: '[E-MAIL]',
+  email: 'jonatasribeiro@bmassessoria.com.br',
   address: 'R. Mal. Rondon, 2083, Sala 104, Centro, Campo Grande - MS, 79002-204',
   hours: 'Segunda a sexta, das 8h às 18h',
   instagram: 'https://www.instagram.com/bmassessoria.mkt',
@@ -987,6 +990,15 @@ export const clientLogos: ClientLogoItem[] = [
     height: 185,
   },
   {
+    id: 'ortobom',
+    name: 'Ortobom',
+    src: '/assets/aistudio/logo-ortobom-azul_996f21cd.png',
+    alt: 'Ortobom',
+    shape: 'wide',
+    width: 1034,
+    height: 202,
+  },
+  {
     id: 'acqualive',
     name: 'Acqualive',
     src: '/assets/aistudio/acqualive_8561993a.png',
@@ -1114,6 +1126,16 @@ export const heroClientBadges: ClientLogoItem[] = [
     shape: 'square',
     width: 256,
     height: 256,
+  },
+  {
+    id: 'icone-ortobom',
+    name: 'Ortobom',
+    src: '/assets/aistudio/icone-ortobom_f45ca1b2.png',
+    alt: 'Ortobom',
+    shape: 'square',
+    width: 512,
+    height: 512,
+    fullBleed: true,
   },
   {
     id: 'icone-acqualive',
