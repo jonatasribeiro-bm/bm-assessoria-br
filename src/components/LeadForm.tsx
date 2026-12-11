@@ -2,7 +2,7 @@ import { useId, useState, type FormEvent } from 'react';
 import { Link } from 'react-router-dom';
 import { AlertCircle, ArrowRight, CheckCircle2 } from 'lucide-react';
 import { FaWhatsapp } from 'react-icons/fa6';
-import { contact, FORM_EMAIL } from '../data/site';
+import { contact, FORM_EMAIL, WEB3FORMS_ACCESS_KEY } from '../data/site';
 
 interface LeadFormProps {
   id?: string;
@@ -110,33 +110,46 @@ export default function LeadForm({
     setSubmitting(true);
     setStatus('idle');
 
+    const useWeb3Forms = WEB3FORMS_ACCESS_KEY !== '';
     const controller = new AbortController();
-    const timeoutId = window.setTimeout(() => controller.abort(), 12000);
+    const timeoutId = window.setTimeout(() => controller.abort(), useWeb3Forms ? 20000 : 90000);
 
     try {
-      const response = await fetch(`https://formsubmit.co/ajax/${FORM_EMAIL}`, {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-          Accept: 'application/json',
-        },
-        signal: controller.signal,
-        body: JSON.stringify({
-          nome: name.trim(),
-          email: email.trim(),
-          whatsapp: whatsapp.trim(),
-          empresa: company.trim(),
-          segmento: segment,
-          faturamento: revenue,
-          instagram_ou_site: socialOrSite.trim() || 'Não informado',
-          consentimento_lgpd: 'Aceito',
-          _subject: 'Novo contato pelo site BM Brasil',
-          _template: 'table',
-          _captcha: 'false',
-          _replyto: email.trim(),
-          pagina: typeof window !== 'undefined' ? window.location.pathname : '',
-        }),
-      });
+      const leadFields = {
+        nome: name.trim(),
+        email: email.trim(),
+        whatsapp: whatsapp.trim(),
+        empresa: company.trim(),
+        segmento: segment,
+        faturamento: revenue,
+        instagram_ou_site: socialOrSite.trim() || 'Não informado',
+        consentimento_lgpd: 'Aceito',
+        pagina: typeof window !== 'undefined' ? window.location.pathname : '',
+      };
+      const requestBody = useWeb3Forms
+        ? {
+            access_key: WEB3FORMS_ACCESS_KEY,
+            subject: 'Novo contato pelo site BM Brasil',
+            from_name: 'Site BM Assessoria',
+            replyto: email.trim(),
+            ...leadFields,
+          }
+        : {
+            ...leadFields,
+            _subject: 'Novo contato pelo site BM Brasil',
+            _template: 'table',
+            _captcha: 'false',
+            _replyto: email.trim(),
+          };
+      const response = await fetch(
+        useWeb3Forms ? 'https://api.web3forms.com/submit' : `https://formsubmit.co/ajax/${FORM_EMAIL}`,
+        {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+          signal: controller.signal,
+          body: JSON.stringify(requestBody),
+        }
+      );
 
       const data = await response.json().catch(() => ({}));
       if (response.ok && (data.success === true || data.success === 'true')) {

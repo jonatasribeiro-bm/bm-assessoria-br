@@ -179,6 +179,7 @@ export const siteMeta = {
 } as const;
 
 export const FORM_EMAIL = 'jonatasribeiro@bmassessoria.com.br';
+export const WEB3FORMS_ACCESS_KEY: string = import.meta.env.VITE_WEB3FORMS_KEY ?? '';
 
 export const contact = {
   whatsappNumber: '5567991510132',
