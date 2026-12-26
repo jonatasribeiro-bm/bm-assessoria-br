@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom';
 import { AlertCircle, ArrowRight, CheckCircle2 } from 'lucide-react';
 import { FaWhatsapp } from 'react-icons/fa6';
 import { contact, FORM_EMAIL, WEB3FORMS_ACCESS_KEY } from '../data/site';
+import { enviarAoCrm } from '../utils/crmLead';
 
 interface LeadFormProps {
   id?: string;
@@ -126,6 +127,19 @@ export default function LeadForm({
         consentimento_lgpd: 'Aceito',
         pagina: typeof window !== 'undefined' ? window.location.pathname : '',
       };
+      enviarAoCrm({
+        nome: leadFields.nome,
+        telefone: leadFields.whatsapp,
+        email: leadFields.email,
+        empresa: leadFields.empresa,
+        campos: [
+          ['Segmento', leadFields.segmento],
+          ['Faturamento mensal', leadFields.faturamento],
+          ['Instagram ou site', leadFields.instagram_ou_site],
+          ['Consentimento LGPD', leadFields.consentimento_lgpd],
+          ['Página', leadFields.pagina],
+        ],
+      });
       const requestBody = useWeb3Forms
         ? {
             access_key: WEB3FORMS_ACCESS_KEY,
